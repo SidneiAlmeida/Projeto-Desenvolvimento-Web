@@ -1,0 +1,25 @@
+{
+  "name": "buscacep",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "solid-js": "^1.9.9"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.8"
+  }
+}
