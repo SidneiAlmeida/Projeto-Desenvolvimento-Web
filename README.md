@@ -1,6 +1,6 @@
-# BuscaCEP
+# LupaUrbana
 
-Aplicação SolidJS com uma API Node/Express e persistência PostgreSQL. A API consulta o ViaCEP, mantém um cache com validade configurável e registra cada busca no histórico.
+Projeto universitário do repositório `Projeto-Desenvolvimento-Web`. Aplicação SolidJS com uma API Node/Express e persistência PostgreSQL. A API consulta o ViaCEP, mantém um cache com validade configurável e registra cada busca no histórico.
 
 ## Desenvolvimento local
 
