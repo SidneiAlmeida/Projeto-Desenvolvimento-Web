@@ -40,6 +40,14 @@ function App() {
     setCepConsultado("");
   };
 
+  const buscarViaCepPublico = async (numeroCep) => {
+    const response = await fetch(`https://viacep.com.br/ws/${numeroCep}/json/`);
+    if (!response.ok) {
+      throw new Error(`Falha na consulta pública: Status ${response.status}`);
+    }
+    return response.json();
+  };
+
   const buscarEndereco = async () => {
     const numeroCep = cepLimpo();
 
@@ -53,12 +61,21 @@ function App() {
     setMensagemErro("");
 
     try {
-      const response = await fetch(`/api/cep/${numeroCep}`);
-      if (!response.ok) {
-        throw new Error(`Falha na requisição: Status ${response.status}`);
+      let dados;
+
+      try {
+        const response = await fetch(`/api/cep/${numeroCep}`);
+        if (response.ok) {
+          dados = await response.json();
+        }
+      } catch {
+        dados = undefined;
       }
 
-      const dados = await response.json();
+      if (!dados) {
+        dados = await buscarViaCepPublico(numeroCep);
+      }
+
       if (dados.erro === true || dados.erro === "true") {
         setMensagemErro("CEP não encontrado na base de dados.");
         limparCampos();
@@ -106,7 +123,7 @@ function App() {
         <header class="card-header">
           <h1 class="brand-title">
             LupaUrbana
-            <img class="brand-icon" src="/Lupa.png" alt="" aria-hidden="true" />
+            <img class="brand-icon" src="./Lupa.png" alt="" aria-hidden="true" />
           </h1>
           <p>Descubra seu caminho a partir do CEP</p>
         </header>
