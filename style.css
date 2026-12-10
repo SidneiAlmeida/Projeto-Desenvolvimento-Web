@@ -341,6 +341,33 @@ input[type="text"]:focus-visible {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
+.search-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.search-mode button {
+  min-height: 2.35rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.search-mode button.active {
+  background: linear-gradient(135deg, #dff3ff, #b9e3fa);
+  color: #12324a;
+}
+
 .favorite-button,
 .map-icon-link {
   flex: 0 0 2.9rem;
@@ -398,6 +425,84 @@ input[type="text"]:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+}
+
+.auth-choice {
+  text-align: center;
+}
+
+.auth-choice h2 {
+  color: var(--text-main);
+  font-size: 1.05rem;
+}
+
+.auth-choice > p {
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.auth-choice-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.auth-choice-actions button {
+  min-height: 2.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.auth-choice-actions button.active {
+  background: linear-gradient(135deg, #dff3ff, #b9e3fa);
+  color: #12324a;
+}
+
+.account-form-single {
+  max-width: 25rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.google-signin-button {
+  display: flex;
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+.google-fallback-button {
+  min-height: 2.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .account-form {
@@ -695,6 +800,10 @@ input[type="password"] {
   }
 
   .auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-choice-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 
