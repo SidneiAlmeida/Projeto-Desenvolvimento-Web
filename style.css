@@ -312,6 +312,305 @@ input[type="text"]:focus-visible {
   font-weight: 500;
 }
 
+.app-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.app-tabs button {
+  min-height: 2.65rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.app-tabs button.active {
+  background: linear-gradient(135deg, #dff3ff, #b9e3fa);
+  color: #12324a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.favorite-button,
+.map-icon-link {
+  flex: 0 0 2.9rem;
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+.favorite-button {
+  border: 2px solid rgba(157, 212, 242, 0.85);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: #12324a;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.favorite-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(138, 205, 244, 0.24), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.nearby-actions {
+  grid-column: 1 / -1;
+  margin: -0.25rem 0 0.75rem;
+}
+
+.nearby-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: 1px solid rgba(157, 212, 242, 0.55);
+  border-radius: 12px;
+  background: rgba(184, 227, 251, 0.13);
+  color: #dff3ff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.nearby-actions a:hover {
+  background: rgba(184, 227, 251, 0.24);
+  transform: translateY(-1px);
+}
+
+.account-panel {
+  min-height: 19rem;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.account-form h2 {
+  margin-bottom: 0.25rem;
+  color: var(--text-main);
+  font-size: 1.05rem;
+}
+
+.account-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.4);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-form input[type="text"],
+.account-form input[type="email"],
+.account-form input[type="password"] {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.account-button,
+.logout-button,
+.favorite-actions a,
+.favorite-actions button {
+  min-height: 2.55rem;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #dff3ff, #b9e3fa);
+  color: #12324a;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.account-button {
+  margin-top: 0.25rem;
+}
+
+.account-button:hover,
+.logout-button:hover,
+.favorite-actions a:hover,
+.favorite-actions button:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.account-message {
+  margin-top: 0.85rem;
+  color: #dff3ff;
+  font-size: 0.825rem;
+  text-align: center;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.profile-label {
+  color: #bae6fd;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.profile-header h2 {
+  margin-top: 0.2rem;
+  color: var(--text-main);
+  font-size: 1.15rem;
+}
+
+.profile-header p {
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.logout-button {
+  flex: 0 0 auto;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.favorites-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.25rem 0 0.65rem;
+  color: var(--text-main);
+}
+
+.favorites-heading h3 {
+  font-size: 0.95rem;
+}
+
+.favorites-heading span {
+  min-width: 1.75rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(184, 227, 251, 0.18);
+  color: #dff3ff;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.empty-favorites {
+  padding: 1.25rem 0.75rem;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 0.825rem;
+  text-align: center;
+}
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.favorite-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.favorite-card strong,
+.favorite-card span {
+  display: block;
+}
+
+.favorite-card strong {
+  max-width: 16rem;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.favorite-card span {
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.favorite-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.favorite-actions a,
+.favorite-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0 0.55rem;
+  border: 0;
+  font-size: 0.75rem;
+}
+
+.favorite-actions button {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+}
+
 /* Spinner de Carregamento Animado */
 .spinner {
   width: 18px;
@@ -393,6 +692,35 @@ input[type="text"]:focus-visible {
   .btn-buscar {
     min-width: 88px;
     padding-inline: 0.9rem;
+  }
+
+  .auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .address-input-with-map {
+    gap: 0.375rem;
+  }
+
+  .favorite-button,
+  .map-icon-link {
+    flex-basis: 2.65rem;
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+
+  .favorite-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .favorite-actions {
+    width: 100%;
+  }
+
+  .favorite-actions a,
+  .favorite-actions button {
+    flex: 1;
   }
 }
 

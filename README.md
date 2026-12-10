@@ -17,6 +17,12 @@ Para o professor validar o projeto, ative **GitHub Pages** em **Settings > Pages
 
 O Vite encaminha `/api` ao backend local. As migrações SQL são aplicadas automaticamente quando o backend inicia. A imagem do PostgreSQL mantém os dados em um volume Docker.
 
+## Conta e favoritos
+
+A versão publicada no GitHub Pages permite cadastro e login por navegador. Os dados são armazenados no `localStorage` deste dispositivo, incluindo o hash da senha e os locais favoritos. Para uso compartilhado ou entre diferentes dispositivos, a autenticação deve ser conectada a um backend ou provedor externo.
+
+Na aba **Minha conta**, o usuário pode cadastrar uma conta, entrar, sair e gerenciar favoritos. Na aba **Buscar CEP**, o local pesquisado pode ser favoritado e sugerir restaurantes e lanchonetes próximos no Google Maps.
+
 ## Produção
 
 Execute `npm run build` e depois `npm start`. O backend atende a API e serve os arquivos de `dist/`. Configure `DATABASE_URL`, `PORT` e os demais parâmetros pelo ambiente; não versione o arquivo `.env`.

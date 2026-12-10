@@ -1,6 +1,10 @@
-import { createSignal } from "solid-js";
+import { For, Show, createSignal, onMount } from "solid-js";
+
+const ACCOUNTS_KEY = "lupaurbana_accounts";
+const SESSION_KEY = "lupaurbana_session";
 
 function App() {
+  const [abaAtiva, setAbaAtiva] = createSignal("busca");
   const [cep, setCep] = createSignal("");
   const [endereco, setEndereco] = createSignal({
     logradouro: "",
@@ -10,23 +14,56 @@ function App() {
     ddd: "",
   });
   const [mensagemErro, setMensagemErro] = createSignal("");
+  const [mensagemConta, setMensagemConta] = createSignal("");
   const [carregando, setCarregando] = createSignal(false);
   const [cepEmFoco, setCepEmFoco] = createSignal(false);
   const [cepConsultado, setCepConsultado] = createSignal("");
+  const [contas, setContas] = createSignal([]);
+  const [usuarioAtual, setUsuarioAtual] = createSignal(null);
+  const [nomeCadastro, setNomeCadastro] = createSignal("");
+  const [emailCadastro, setEmailCadastro] = createSignal("");
+  const [senhaCadastro, setSenhaCadastro] = createSignal("");
+  const [emailLogin, setEmailLogin] = createSignal("");
+  const [senhaLogin, setSenhaLogin] = createSignal("");
+
+  onMount(() => {
+    try {
+      setContas(JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]"));
+      const email = localStorage.getItem(SESSION_KEY);
+      if (email) {
+        const conta = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]")
+          .find((item) => item.email === email);
+        setUsuarioAtual(conta || null);
+      }
+    } catch {
+      setContas([]);
+      setUsuarioAtual(null);
+    }
+  });
 
   const cepLimpo = () => cep().replace(/\D/g, "");
   const cepValido = () => cepLimpo().length === 8;
-  const urlMapa = () => {
-    const dadosEndereco = endereco();
-    const partesEndereco = [
-      dadosEndereco.logradouro !== "Não informado" ? dadosEndereco.logradouro : "",
-      dadosEndereco.bairro !== "Não informado" ? dadosEndereco.bairro : "",
-      dadosEndereco.cidade,
-      dadosEndereco.uf,
-      cepConsultado(),
-    ].filter(Boolean);
 
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(partesEndereco.join(", "))}`;
+  const enderecoCompleto = () => {
+    const dados = endereco();
+    return [
+      dados.logradouro !== "Não informado" ? dados.logradouro : "",
+      dados.bairro !== "Não informado" ? dados.bairro : "",
+      dados.cidade,
+      dados.uf,
+      cepConsultado(),
+    ].filter(Boolean).join(", ");
+  };
+
+  const urlMapa = () => {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoCompleto())}`;
+  };
+
+  const urlRestaurantes = () => {
+    const consulta = enderecoCompleto()
+      ? `lanchonetes e restaurantes próximos de ${enderecoCompleto()}`
+      : "lanchonetes e restaurantes próximos";
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
   };
 
   const limparCampos = () => {
@@ -65,16 +102,12 @@ function App() {
 
       try {
         const response = await fetch(`/api/cep/${numeroCep}`);
-        if (response.ok) {
-          dados = await response.json();
-        }
+        if (response.ok) dados = await response.json();
       } catch {
         dados = undefined;
       }
 
-      if (!dados) {
-        dados = await buscarViaCepPublico(numeroCep);
-      }
+      if (!dados) dados = await buscarViaCepPublico(numeroCep);
 
       if (dados.erro === true || dados.erro === "true") {
         setMensagemErro("CEP não encontrado na base de dados.");
@@ -89,7 +122,7 @@ function App() {
         });
         setCepConsultado(numeroCep);
       }
-    } catch (error) {
+    } catch {
       setMensagemErro("Falha de conexão. Verifique sua rede e tente novamente.");
       limparCampos();
     } finally {
@@ -97,11 +130,130 @@ function App() {
     }
   };
 
+  const hashSenha = async (senha) => {
+    if (!window.crypto?.subtle) return btoa(senha);
+    const bytes = await window.crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(senha),
+    );
+    return Array.from(new Uint8Array(bytes))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+  };
+
+  const salvarContas = (novasContas) => {
+    setContas(novasContas);
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(novasContas));
+  };
+
+  const cadastrarUsuario = async (event) => {
+    event.preventDefault();
+    setMensagemConta("");
+    const nome = nomeCadastro().trim();
+    const email = emailCadastro().trim().toLowerCase();
+
+    if (!nome || !email || !senhaCadastro()) {
+      setMensagemConta("Preencha nome, e-mail e senha.");
+      return;
+    }
+
+    if (contas().some((conta) => conta.email === email)) {
+      setMensagemConta("Já existe uma conta cadastrada com este e-mail.");
+      return;
+    }
+
+    const conta = {
+      id: `${Date.now()}-${email}`,
+      name: nome,
+      email,
+      passwordHash: await hashSenha(senhaCadastro()),
+      favorites: [],
+    };
+    const novasContas = [...contas(), conta];
+    salvarContas(novasContas);
+    setUsuarioAtual(conta);
+    localStorage.setItem(SESSION_KEY, email);
+    setNomeCadastro("");
+    setEmailCadastro("");
+    setSenhaCadastro("");
+    setMensagemConta("Cadastro realizado. Você já está conectado.");
+  };
+
+  const entrar = async (event) => {
+    event.preventDefault();
+    setMensagemConta("");
+    const email = emailLogin().trim().toLowerCase();
+    const conta = contas().find((item) => item.email === email);
+
+    if (!conta || conta.passwordHash !== await hashSenha(senhaLogin())) {
+      setMensagemConta("E-mail ou senha incorretos.");
+      return;
+    }
+
+    setUsuarioAtual(conta);
+    localStorage.setItem(SESSION_KEY, email);
+    setEmailLogin("");
+    setSenhaLogin("");
+    setMensagemConta(`Bem-vindo, ${conta.name}!`);
+  };
+
+  const sair = () => {
+    setUsuarioAtual(null);
+    localStorage.removeItem(SESSION_KEY);
+    setMensagemConta("Você saiu da conta.");
+  };
+
+  const atualizarContaAtual = (contaAtualizada) => {
+    const novasContas = contas().map((conta) =>
+      conta.id === contaAtualizada.id ? contaAtualizada : conta,
+    );
+    salvarContas(novasContas);
+    setUsuarioAtual(contaAtualizada);
+  };
+
+  const favoritarEndereco = () => {
+    if (!usuarioAtual()) {
+      setMensagemConta("Entre ou cadastre-se na aba Minha conta para favoritar.");
+      setAbaAtiva("conta");
+      return;
+    }
+
+    if (!cepConsultado()) {
+      setMensagemErro("Pesquise um endereço antes de adicionar aos favoritos.");
+      return;
+    }
+
+    const jaExiste = usuarioAtual().favorites?.some((item) => item.cep === cepConsultado());
+    if (jaExiste) {
+      setMensagemConta("Este endereço já está nos seus favoritos.");
+      setAbaAtiva("conta");
+      return;
+    }
+
+    const favorito = {
+      id: `${Date.now()}-${cepConsultado()}`,
+      cep: cepConsultado(),
+      label: enderecoCompleto(),
+      createdAt: new Date().toISOString(),
+    };
+    atualizarContaAtual({
+      ...usuarioAtual(),
+      favorites: [favorito, ...(usuarioAtual().favorites || [])],
+    });
+    setMensagemConta("Local favoritado com sucesso.");
+    setAbaAtiva("conta");
+  };
+
+  const removerFavorito = (id) => {
+    atualizarContaAtual({
+      ...usuarioAtual(),
+      favorites: (usuarioAtual().favorites || []).filter((item) => item.id !== id),
+    });
+  };
+
   const formatarCep = (event) => {
     let valor = event.currentTarget.value.replace(/\D/g, "");
-    if (valor.length > 5) {
-      valor = valor.replace(/^(\d{5})(\d)/, "$1-$2");
-    }
+    if (valor.length > 5) valor = valor.replace(/^(\d{5})(\d)/, "$1-$2");
     setCep(valor);
   };
 
@@ -112,9 +264,7 @@ function App() {
 
   const aoSairDoCep = () => {
     setCepEmFoco(false);
-    if (cepValido()) {
-      void buscarEndereco();
-    }
+    if (cepValido()) void buscarEndereco();
   };
 
   return (
@@ -128,106 +278,214 @@ function App() {
           <p>Descubra seu caminho a partir do CEP</p>
         </header>
 
-        <form
-          id="cepForm"
-          class="cep-form"
-          classList={{ "is-loading": carregando() }}
-          aria-busy={carregando()}
-          novalidate
-          onSubmit={aoEnviar}
-        >
-          <div
-            class="form-group search-group"
-            classList={{
-              "is-active": cepEmFoco(),
-              "has-value": cep().trim() !== "",
-              "is-ready": cepValido(),
-            }}
+        <nav class="app-tabs" aria-label="Navegação principal">
+          <button
+            type="button"
+            classList={{ active: abaAtiva() === "busca" }}
+            onClick={() => setAbaAtiva("busca")}
           >
-            <label for="cep">Informe o CEP</label>
-            <div class="input-with-button">
-              <input
-                type="text"
-                id="cep"
-                placeholder="00000-000"
-                maxLength={9}
-                autoComplete="off"
-                autofocus
-                value={cep()}
-                onInput={formatarCep}
-                onFocus={() => setCepEmFoco(true)}
-                onBlur={aoSairDoCep}
-              />
-              <button type="submit" id="btnBuscar" class="btn-buscar" disabled={carregando()}>
-                <span classList={{ hidden: carregando() }}>Buscar</span>
-                <div class="spinner" classList={{ hidden: !carregando() }}></div>
-              </button>
-            </div>
-            <small id="mensagemErro" class="mensagem-erro">{mensagemErro()}</small>
-          </div>
+            Buscar CEP
+          </button>
+          <button
+            type="button"
+            classList={{ active: abaAtiva() === "conta" }}
+            onClick={() => setAbaAtiva("conta")}
+          >
+            Minha conta
+          </button>
+        </nav>
 
-          <hr class="divisor" />
-
-          <div class="form-grid">
-            <div class="form-group full-width" classList={{ "has-value": endereco().logradouro !== "" }}>
-              <label for="logradouro">Logradouro / Rua</label>
-              <div class="address-input-with-map">
+        <Show when={abaAtiva() === "busca"}>
+          <form
+            id="cepForm"
+            class="cep-form"
+            classList={{ "is-loading": carregando() }}
+            aria-busy={carregando()}
+            novalidate
+            onSubmit={aoEnviar}
+          >
+            <div
+              class="form-group search-group"
+              classList={{
+                "is-active": cepEmFoco(),
+                "has-value": cep().trim() !== "",
+                "is-ready": cepValido(),
+              }}
+            >
+              <label for="cep">Informe o CEP</label>
+              <div class="input-with-button">
                 <input
                   type="text"
-                  id="logradouro"
-                  readOnly
-                  placeholder="Aguardando busca..."
-                  value={endereco().logradouro}
+                  id="cep"
+                  placeholder="00000-000"
+                  maxLength={9}
+                  autoComplete="off"
+                  autofocus
+                  value={cep()}
+                  onInput={formatarCep}
+                  onFocus={() => setCepEmFoco(true)}
+                  onBlur={aoSairDoCep}
                 />
-                {cepConsultado() && (
-                  <a
-                    class="map-icon-link"
-                    href={urlMapa()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Ver no mapa"
-                    title="Ver no mapa"
-                    data-tooltip="Ver no mapa"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+                <button type="submit" class="btn-buscar" disabled={carregando()}>
+                  <span classList={{ hidden: carregando() }}>Buscar</span>
+                  <div class="spinner" classList={{ hidden: !carregando() }}></div>
+                </button>
+              </div>
+              <small class="mensagem-erro">{mensagemErro()}</small>
+            </div>
+
+            <hr class="divisor" />
+
+            <div class="form-grid">
+              <div class="form-group full-width" classList={{ "has-value": endereco().logradouro !== "" }}>
+                <label for="logradouro">Logradouro / Rua</label>
+                <div class="address-input-with-map">
+                  <input
+                    type="text"
+                    id="logradouro"
+                    readOnly
+                    placeholder="Aguardando busca..."
+                    value={endereco().logradouro}
+                  />
+                  <Show when={cepConsultado()}>
+                    <button
+                      type="button"
+                      class="favorite-button"
+                      onClick={favoritarEndereco}
+                      aria-label="Adicionar localização aos favoritos"
+                      title="Adicionar aos favoritos"
                     >
-                      <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0" />
-                      <path d="M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197" />
-                      <circle cx="12" cy="8" r="2" />
-                    </svg>
+                      ★
+                    </button>
+                    <a
+                      class="map-icon-link"
+                      href={urlMapa()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Ver no mapa"
+                      title="Ver no mapa"
+                      data-tooltip="Ver no mapa"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0" />
+                        <path d="M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197" />
+                        <circle cx="12" cy="8" r="2" />
+                      </svg>
+                    </a>
+                  </Show>
+                </div>
+              </div>
+
+              <Show when={cepConsultado()}>
+                <div class="nearby-actions full-width">
+                  <a href={urlRestaurantes()} target="_blank" rel="noopener noreferrer">
+                    Restaurantes e lanchonetes próximos
                   </a>
-                )}
+                </div>
+              </Show>
+
+              <div class="form-group" classList={{ "has-value": endereco().bairro !== "" }}>
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" readOnly placeholder="Aguardando busca..." value={endereco().bairro} />
+              </div>
+              <div class="form-group" classList={{ "has-value": endereco().cidade !== "" }}>
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" readOnly placeholder="Aguardando busca..." value={endereco().cidade} />
+              </div>
+              <div class="form-group" classList={{ "has-value": endereco().uf !== "" }}>
+                <label for="uf">Estado (UF)</label>
+                <input type="text" id="uf" readOnly placeholder="UF" value={endereco().uf} />
+              </div>
+              <div class="form-group" classList={{ "has-value": endereco().ddd !== "" }}>
+                <label for="ddd">DDD</label>
+                <input type="text" id="ddd" readOnly placeholder="DDD" value={endereco().ddd} />
               </div>
             </div>
+          </form>
+        </Show>
 
-            <div class="form-group" classList={{ "has-value": endereco().bairro !== "" }}>
-              <label for="bairro">Bairro</label>
-              <input type="text" id="bairro" readOnly placeholder="Aguardando busca..." value={endereco().bairro} />
-            </div>
+        <Show when={abaAtiva() === "conta"}>
+          <section class="account-panel">
+            <Show
+              when={usuarioAtual()}
+              fallback={
+                <div class="auth-grid">
+                  <form class="account-form" onSubmit={cadastrarUsuario}>
+                    <h2>Cadastrar</h2>
+                    <label>Nome
+                      <input type="text" value={nomeCadastro()} onInput={(event) => setNomeCadastro(event.currentTarget.value)} />
+                    </label>
+                    <label>E-mail
+                      <input type="email" value={emailCadastro()} onInput={(event) => setEmailCadastro(event.currentTarget.value)} />
+                    </label>
+                    <label>Senha
+                      <input type="password" value={senhaCadastro()} onInput={(event) => setSenhaCadastro(event.currentTarget.value)} />
+                    </label>
+                    <button type="submit" class="account-button">Criar conta</button>
+                  </form>
 
-            <div class="form-group" classList={{ "has-value": endereco().cidade !== "" }}>
-              <label for="cidade">Cidade</label>
-              <input type="text" id="cidade" readOnly placeholder="Aguardando busca..." value={endereco().cidade} />
-            </div>
+                  <form class="account-form" onSubmit={entrar}>
+                    <h2>Entrar</h2>
+                    <label>E-mail
+                      <input type="email" value={emailLogin()} onInput={(event) => setEmailLogin(event.currentTarget.value)} />
+                    </label>
+                    <label>Senha
+                      <input type="password" value={senhaLogin()} onInput={(event) => setSenhaLogin(event.currentTarget.value)} />
+                    </label>
+                    <button type="submit" class="account-button">Login</button>
+                  </form>
+                </div>
+              }
+            >
+              <div class="profile-header">
+                <div>
+                  <span class="profile-label">Conta ativa</span>
+                  <h2>{usuarioAtual().name}</h2>
+                  <p>{usuarioAtual().email}</p>
+                </div>
+                <button type="button" class="logout-button" onClick={sair}>Sair</button>
+              </div>
 
-            <div class="form-group" classList={{ "has-value": endereco().uf !== "" }}>
-              <label for="uf">Estado (UF)</label>
-              <input type="text" id="uf" readOnly placeholder="UF" value={endereco().uf} />
-            </div>
+              <div class="favorites-heading">
+                <h3>Locais favoritos</h3>
+                <span>{usuarioAtual().favorites?.length || 0}</span>
+              </div>
 
-            <div class="form-group" classList={{ "has-value": endereco().ddd !== "" }}>
-              <label for="ddd">DDD</label>
-              <input type="text" id="ddd" readOnly placeholder="DDD" value={endereco().ddd} />
-            </div>
-          </div>
-        </form>
+              <Show
+                when={(usuarioAtual().favorites || []).length > 0}
+                fallback={<p class="empty-favorites">Nenhum local favoritado ainda.</p>}
+              >
+                <div class="favorites-list">
+                  <For each={usuarioAtual().favorites}>
+                    {(favorito) => (
+                      <article class="favorite-card">
+                        <div>
+                          <strong>{favorito.label}</strong>
+                          <span>CEP {favorito.cep}</span>
+                        </div>
+                        <div class="favorite-actions">
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(favorito.label)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Mapa
+                          </a>
+                          <button type="button" onClick={() => removerFavorito(favorito.id)}>
+                            Remover
+                          </button>
+                        </div>
+                      </article>
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </Show>
+            <Show when={mensagemConta()}>
+              <p class="account-message">{mensagemConta()}</p>
+            </Show>
+          </section>
+        </Show>
       </div>
     </main>
   );
