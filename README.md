@@ -23,9 +23,6 @@ A versão publicada no GitHub Pages permite cadastro e login por navegador. Os d
 
 Na aba **Minha conta**, o usuário pode cadastrar uma conta, entrar, sair e gerenciar favoritos. Na aba **Buscar CEP**, o local pesquisado pode ser favoritado e sugerir restaurantes e lanchonetes próximos no Google Maps.
 
-## Login Google
-
-O login com Google usa Google Identity Services. Para habilitá-lo em produção, crie um OAuth Client ID para aplicativo web no Google Cloud e informe o valor no atributo `content` da meta `<meta name="google-signin-client_id" content="">` em `index.html`. Autorize como origem JavaScript: `https://sidneialmeida.github.io`.
 
 ## Produção
 

@@ -472,38 +472,6 @@ input[type="text"]:focus-visible {
   text-align: left;
 }
 
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.google-signin-button {
-  display: flex;
-  justify-content: center;
-  min-height: 2.75rem;
-}
-
-.google-fallback-button {
-  min-height: 2.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1f2937;
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-}
 
 .account-form {
   display: flex;

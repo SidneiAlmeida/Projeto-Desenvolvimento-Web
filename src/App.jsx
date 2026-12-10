@@ -44,15 +44,6 @@ function App() {
       setUsuarioAtual(null);
     }
 
-    const existingScript = document.querySelector('script[data-google-identity]');
-    if (!existingScript) {
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.defer = true;
-      script.dataset.googleIdentity = "true";
-      document.head.appendChild(script);
-    }
   });
 
   const cepLimpo = () => cep().replace(/\D/g, "");
@@ -222,75 +213,6 @@ function App() {
       .join("");
   };
 
-  const renderGoogleLogin = () => {
-    const clientId = document
-      .querySelector('meta[name="google-signin-client_id"]')
-      ?.getAttribute("content")
-      ?.trim();
-    const container = document.getElementById("google-signin-button");
-
-    if (!clientId) {
-      setMensagemConta("Login Google ainda não configurado. Adicione o Client ID OAuth do Google.");
-      return;
-    }
-    if (!window.google?.accounts?.id || !container) {
-      setMensagemConta("Carregando o login Google. Tente novamente em alguns segundos.");
-      return;
-    }
-
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: (credentialResponse) => {
-        try {
-          const payload = credentialResponse.credential.split(".")[1]
-            .replace(/-/g, "+")
-            .replace(/_/g, "/");
-          const dadosGoogle = JSON.parse(decodeURIComponent(
-            Array.from(atob(payload + "=".repeat((4 - payload.length % 4) % 4)))
-              .map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
-              .join(""),
-          ));
-          const email = dadosGoogle.email?.toLowerCase();
-          if (!email) {
-            setMensagemConta("Não foi possível obter o e-mail da conta Google.");
-            return;
-          }
-
-          let conta = contas().find((item) => item.email === email);
-          if (!conta) {
-            conta = {
-              id: `google-${dadosGoogle.sub}`,
-              name: dadosGoogle.name || "Usuário Google",
-              email,
-              provider: "google",
-              picture: dadosGoogle.picture || "",
-              favorites: [],
-            };
-            salvarContas([...contas(), conta]);
-          } else if (conta.provider !== "google") {
-            conta = { ...conta, provider: "google", picture: dadosGoogle.picture || conta.picture };
-            atualizarContaAtual(conta);
-          }
-
-          setUsuarioAtual(conta);
-          localStorage.setItem(SESSION_KEY, email);
-          setMensagemConta(`Bem-vindo, ${conta.name}!`);
-        } catch {
-          setMensagemConta("Não foi possível concluir o login com Google.");
-        }
-      },
-    });
-    container.innerHTML = "";
-    window.google.accounts.id.renderButton(container, {
-      type: "standard",
-      theme: "outline",
-      size: "large",
-      shape: "pill",
-      text: "continue_with",
-      width: 320,
-      locale: "pt-BR",
-    });
-  };
 
   const salvarContas = (novasContas) => {
     setContas(novasContas);
@@ -643,11 +565,6 @@ function App() {
                         <input type="password" value={senhaLogin()} onInput={(event) => setSenhaLogin(event.currentTarget.value)} />
                       </label>
                       <button type="submit" class="account-button">Login</button>
-                      <div class="auth-divider"><span>ou</span></div>
-                      <div id="google-signin-button" class="google-signin-button"></div>
-                      <button type="button" class="google-fallback-button" onClick={renderGoogleLogin}>
-                        Entrar com Google
-                      </button>
                     </form>
                   </Show>
 
